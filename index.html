@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Final Project Overview — Building That Eats</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-cyan: #00f3ff;
+            --neon-pink: #ff00ff;
+            --neon-purple: #b026ff;
+            --neon-green: #00ff88;
+            --neon-red: #ff4444;
+            --neon-yellow: #ffcc00;
+            --neon-orange: #ff6600;
+            --glass-bg: rgba(10, 10, 30, 0.72);
+            --glass-border: rgba(255, 255, 255, 0.07);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: linear-gradient(135deg, #010108 0%, #080820 40%, #140024 100%);
+            min-height: 100vh;
+            color: #e0e0ff;
+            overflow-x: hidden;
+        }
+        #particles {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none; z-index: 0;
+        }
+        .mesh-bg {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            background:
+                radial-gradient(circle at 15% 85%, rgba(0, 243, 255, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 85% 15%, rgba(176, 38, 255, 0.06) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(255, 0, 255, 0.03) 0%, transparent 55%);
+            animation: meshMove 18s ease-in-out infinite alternate;
+            pointer-events: none; z-index: 0;
+        }
+        @keyframes meshMove {
+            0% { transform: translate(0,0) scale(1); }
+            50% { transform: translate(-15px, 8px) scale(1.04); }
+            100% { transform: translate(15px, -8px) scale(1); }
+        }
+        .scanlines {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0, 255, 136, 0.015) 3px, rgba(0, 255, 136, 0.015) 6px);
+            pointer-events: none; z-index: 2;
+        }
+        .content-layer {
+            position: relative; z-index: 1;
+            max-width: 1100px; margin: 0 auto; padding: 18px;
+        }
+        .main-header {
+            text-align: center; padding: 28px 16px 18px;
+        }
+        .main-header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.6rem; font-weight: 900;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink), var(--neon-purple));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; letter-spacing: 3px;
+            animation: titleGlow 3s ease-in-out infinite alternate;
+        }
+        @keyframes titleGlow {
+            from { filter: drop-shadow(0 0 8px rgba(0,243,255,0.35)); }
+            to { filter: drop-shadow(0 0 25px rgba(255,0,255,0.45)); }
+        }
+        .subtitle {
+            font-size: 1.15rem; color: #8899cc;
+            margin-top: 6px; letter-spacing: 5px; text-transform: uppercase;
+        }
+        .authors {
+            margin-top: 10px; font-size: 0.92rem; color: #6677aa;
+        }
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 10px; margin: 22px 0 32px; padding: 0 8px;
+        }
+        .nav-btn {
+            background: var(--glass-bg); backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border); border-radius: 14px;
+            padding: 13px 8px; color: #ccd0ff;
+            font-family: 'Orbitron', sans-serif; font-size: 0.72rem;
+            letter-spacing: 1.5px; text-transform: uppercase;
+            cursor: pointer; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative; overflow: hidden; text-align: center;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-btn::before {
+            content: ''; position: absolute; top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0,243,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+        .nav-btn:hover::before { left: 100%; }
+        .nav-btn:hover {
+            transform: translateY(-4px) scale(1.02);
+            border-color: var(--neon-cyan);
+            box-shadow: 0 8px 30px rgba(0, 243, 255, 0.15); color: #fff;
+        }
+        .nav-btn.active {
+            border-color: var(--neon-pink); border-bottom-color: var(--neon-pink);
+            box-shadow: 0 0 22px rgba(255, 0, 255, 0.2), inset 0 0 15px rgba(255, 0, 255, 0.05);
+            color: var(--neon-pink);
+        }
+        .nav-btn .icon { font-size: 1.5rem; display: block; margin-bottom: 5px; }
+        .section-container { display: none; animation: fadeInUp 0.5s ease-out; }
+        .section-container.active { display: block; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(25px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .glass-card {
+            background: var(--glass-bg); backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border); border-radius: 18px;
+            padding: 26px; margin-bottom: 20px;
+            position: relative; overflow: hidden; transition: transform 0.3s ease;
+        }
+        .glass-card::after {
+            content: ''; position: absolute; top: -1px; left: -1px; right: -1px; bottom: -1px;
+            background: linear-gradient(45deg, var(--neon-cyan), transparent, var(--neon-pink));
+            border-radius: 18px; opacity: 0; z-index: -1; transition: opacity 0.4s;
+        }
+        .glass-card:hover::after { opacity: 0.22; }
+        .glass-card:hover { transform: translateY(-2px); }
+        .glass-card h2 {
+            font-family: 'Orbitron', sans-serif; font-size: 1.4rem;
+            color: var(--neon-cyan); margin-bottom: 16px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .glass-card h3 {
+            font-family: 'Orbitron', sans-serif; font-size: 1rem;
+            color: var(--neon-pink); margin: 16px 0 8px;
+        }
+        .glass-card p, .glass-card li {
+            font-size: 0.98rem; line-height: 1.6; color: #b0b8dd;
+        }
+        .glass-card ul { padding-left: 20px; }
+        .glass-card li { margin-bottom: 6px; }
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 14px; margin: 20px 0;
+        }
+        .stat-box {
+            background: linear-gradient(135deg, rgba(0,102,255,0.12), rgba(176,38,255,0.12));
+            border: 1px solid rgba(0,243,255,0.15); border-radius: 14px;
+            padding: 20px; text-align: center; position: relative; overflow: hidden;
+        }
+        .stat-box .stat-num {
+            font-family: 'Orbitron', sans-serif; font-size: 2rem; font-weight: 700;
+            color: var(--neon-cyan); display: block;
+        }
+        .stat-box .stat-label {
+            font-size: 0.82rem; color: #8899cc;
+            text-transform: uppercase; letter-spacing: 2px; margin-top: 4px;
+        }
+        .health-viz { margin: 22px 0; }
+        .health-bar-container {
+            background: rgba(0,0,0,0.4); border-radius: 10px;
+            height: 42px; position: relative; overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .health-segment {
+            position: absolute; top: 0; height: 100%;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Orbitron', sans-serif; font-size: 0.75rem; font-weight: 700;
+            color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .seg-1 { left: 0; width: 0%; background: linear-gradient(90deg, #00ff88, #00cc66); }
+        .seg-2 { left: 25%; width: 0%; background: linear-gradient(90deg, #ffcc00, #ff9900); }
+        .seg-3 { left: 50%; width: 0%; background: linear-gradient(90deg, #ff4444, #cc0000); }
+        .seg-4 { left: 75%; width: 0%; background: linear-gradient(90deg, #660000, #330000); }
+        .health-labels {
+            display: flex; justify-content: space-between;
+            margin-top: 8px; font-size: 0.78rem; color: #6677aa;
+        }
+        .flowchart-container {
+            background: rgba(5,5,20,0.5); border-radius: 16px;
+            padding: 22px; margin: 16px 0;
+            border: 1px solid var(--glass-border); overflow-x: auto;
+        }
+        .flowchart-svg { width: 100%; min-width: 600px; height: auto; }
+        .flow-node {
+            fill: url(#nodeGradient); stroke: var(--neon-cyan); stroke-width: 1.5;
+            filter: drop-shadow(0 0 6px rgba(0,243,255,0.3));
+            animation: nodePulse 2.5s ease-in-out infinite;
+        }
+        @keyframes nodePulse {
+            0%, 100% { filter: drop-shadow(0 0 4px rgba(0,243,255,0.2)); }
+            50% { filter: drop-shadow(0 0 12px rgba(0,243,255,0.5)); }
+        }
+        .flow-text {
+            fill: #e0e0ff; font-family: 'Rajdhani', sans-serif;
+            font-size: 12px; font-weight: 600; text-anchor: middle;
+        }
+        .flow-line {
+            stroke: rgba(0,243,255,0.3); stroke-width: 1.5; fill: none;
+            stroke-dasharray: 6; animation: dashFlow 1.2s linear infinite;
+        }
+        @keyframes dashFlow { to { stroke-dashoffset: -12; } }
+        .struct-box {
+            background: linear-gradient(135deg, rgba(0,243,255,0.04), rgba(255,0,255,0.04));
+            border: 1px solid rgba(0,243,255,0.15); border-radius: 14px;
+            padding: 20px; font-family: 'Share Tech Mono', monospace;
+            font-size: 0.88rem; line-height: 1.85;
+        }
+        .struct-field {
+            display: flex; align-items: center;
+            padding: 6px 12px; margin: 5px 0;
+            background: rgba(0,0,0,0.25); border-radius: 8px;
+            border-left: 3px solid var(--neon-cyan); transition: all 0.3s;
+        }
+        .struct-field:hover {
+            background: rgba(0,243,255,0.06); transform: translateX(8px);
+        }
+        .field-type { color: var(--neon-pink); margin-right: 10px; min-width: 65px; }
+        .field-name { color: var(--neon-cyan); margin-right: 10px; min-width: 125px; }
+        .field-desc { color: #8899cc; font-size: 0.78rem; }
+        .challenge-card {
+            background: linear-gradient(135deg, rgba(255,0,0,0.04), rgba(255,100,0,0.04));
+            border-left: 3px solid #ff4444; padding: 20px; margin: 12px 0;
+            border-radius: 0 14px 14px 0; transition: all 0.3s;
+        }
+        .challenge-card:hover {
+            background: linear-gradient(135deg, rgba(255,0,0,0.07), rgba(255,100,0,0.07));
+            transform: translateX(4px);
+        }
+        .challenge-card.solved {
+            border-left-color: var(--neon-green);
+            background: linear-gradient(135deg, rgba(0,255,136,0.04), rgba(0,204,102,0.04));
+        }
+        .challenge-card h4 {
+            font-family: 'Orbitron', sans-serif; color: #ff6666;
+            margin-bottom: 8px; font-size: 0.95rem;
+        }
+        .challenge-card.solved h4 { color: var(--neon-green); }
+        .code-block {
+            background: #070714; border: 1px solid rgba(0,243,255,0.12);
+            border-radius: 10px; padding: 16px;
+            font-family: 'Share Tech Mono', monospace; font-size: 0.83rem;
+            line-height: 1.5; color: #aabbdd; overflow-x: auto; margin: 12px 0;
+        }
+        .code-keyword { color: var(--neon-pink); }
+        .code-func { color: var(--neon-cyan); }
+        .code-string { color: #ffdd88; }
+        .code-comment { color: #556677; font-style: italic; }
+        .req-table {
+            width: 100%; border-collapse: collapse;
+            margin: 16px 0; font-size: 0.9rem;
+        }
+        .req-table th {
+            background: linear-gradient(90deg, rgba(0,243,255,0.12), rgba(176,38,255,0.12));
+            color: var(--neon-cyan); font-family: 'Orbitron', sans-serif;
+            padding: 11px; text-align: left;
+            border-bottom: 2px solid rgba(0,243,255,0.2);
+        }
+        .req-table td {
+            padding: 9px 11px;
+            border-bottom: 1px solid rgba(255,255,255,0.04); color: #b0b8dd;
+        }
+        .req-table tr:hover td { background: rgba(0,243,255,0.02); }
+
+        /* ============== GAMEPLAY DEMO ============== */
+        .demo-console {
+            background: #000; border: 2px solid var(--neon-cyan); border-radius: 12px;
+            padding: 0; margin: 18px 0;
+            font-family: 'Share Tech Mono', monospace; font-size: 0.8rem;
+            line-height: 1.45; color: #00ff88;
+            position: relative; overflow: hidden;
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.12), inset 0 0 25px rgba(0, 243, 255, 0.02);
+        }
+        .demo-console::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0, 255, 136, 0.02) 3px, rgba(0, 255, 136, 0.02) 6px);
+            pointer-events: none; z-index: 2;
+        }
+        .demo-header {
+            background: linear-gradient(90deg, rgba(0,243,255,0.15), rgba(176,38,255,0.15));
+            padding: 10px 16px; border-bottom: 1px solid rgba(0,243,255,0.2);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .demo-title {
+            font-family: 'Orbitron', sans-serif; font-size: 0.8rem;
+            color: var(--neon-cyan); letter-spacing: 2px;
+        }
+        .demo-controls { display: flex; gap: 8px; }
+        .demo-btn {
+            background: rgba(0,243,255,0.1); border: 1px solid rgba(0,243,255,0.3);
+            color: var(--neon-cyan); padding: 5px 12px; border-radius: 6px;
+            font-family: 'Orbitron', sans-serif; font-size: 0.68rem;
+            cursor: pointer; transition: all 0.3s; letter-spacing: 1px;
+        }
+        .demo-btn:hover {
+            background: rgba(0,243,255,0.2);
+            box-shadow: 0 0 12px rgba(0,243,255,0.2);
+        }
+        .demo-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .demo-screen {
+            padding: 16px; min-height: 400px; max-height: 400px;
+            overflow-y: auto; position: relative;
+        }
+        .demo-line {
+            opacity: 0; animation: lineAppear 0.12s ease forwards;
+            white-space: pre-wrap; word-break: break-word;
+        }
+        @keyframes lineAppear {
+            from { opacity: 0; transform: translateX(-8px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .demo-line.header-line { color: var(--neon-cyan); }
+        .demo-line.title-line { color: var(--neon-pink); font-weight: bold; }
+        .demo-line.choice-line { color: #ffdd88; }
+        .demo-line.wrong-line { color: var(--neon-red); }
+        .demo-line.correct-line { color: var(--neon-green); }
+        .demo-line.status-line { color: #8899ff; }
+        .demo-line.report-line { color: #cc99ff; }
+        .demo-line.lucky-line { color: var(--neon-orange); font-weight: bold; }
+        .choice-highlight {
+            background: rgba(255, 204, 0, 0.15);
+            border: 1px solid rgba(255, 204, 0, 0.4); border-radius: 4px;
+            padding: 1px 5px;
+            animation: choicePulse 0.6s ease-in-out infinite alternate;
+        }
+        @keyframes choicePulse {
+            from { box-shadow: 0 0 4px rgba(255,204,0,0.2); }
+            to { box-shadow: 0 0 12px rgba(255,204,0,0.45); }
+        }
+        .demo-progress {
+            position: absolute; bottom: 0; left: 0; height: 3px;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
+            transition: width 0.3s ease; z-index: 3;
+        }
+        .secret-box {
+            background: linear-gradient(135deg, rgba(255,102,0,0.08), rgba(255,0,255,0.08));
+            border: 1px solid rgba(255,102,0,0.3); border-radius: 14px;
+            padding: 20px; margin: 16px 0; text-align: center;
+        }
+        .secret-box h3 {
+            color: var(--neon-orange); font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem; margin-bottom: 10px;
+        }
+        .secret-box p { color: #ccaa88; font-size: 0.95rem; }
+        .lucky-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, rgba(255,102,0,0.2), rgba(255,0,0,0.2));
+            border: 1px solid rgba(255,102,0,0.4); color: var(--neon-orange);
+            padding: 4px 12px; border-radius: 20px;
+            font-family: 'Orbitron', sans-serif; font-size: 0.75rem;
+            letter-spacing: 2px; margin-top: 8px;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0a0a1e; }
+        ::-webkit-scrollbar-thumb { background: var(--neon-purple); border-radius: 3px; }
+        @media (max-width: 768px) {
+            .main-header h1 { font-size: 1.7rem; }
+            .nav-grid { grid-template-columns: repeat(3, 1fr); }
+            .demo-screen { min-height: 320px; max-height: 320px; }
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+<div class="mesh-bg"></div>
+<div class="scanlines"></div>
+
+<div class="content-layer">
+    <header class="main-header">
+        <h1>BUILDING THAT EATS</h1>
+        <div class="subtitle">Technical Report &middot; Console Survival Game in C</div>
+        <div class="authors">Zain Ahmad (092) &nbsp;|&nbsp; Ifrah Jadoon (062) &nbsp;|&nbsp; August 2026</div>
+    </header>
+
+    <nav class="nav-grid">
+        <button class="nav-btn active" onclick="showSection('overview', this)"><span class="icon">&#127919;</span>Overview</button>
+        <button class="nav-btn" onclick="showSection('requirements', this)"><span class="icon">&#128203;</span>Requirements</button>
+        <button class="nav-btn" onclick="showSection('algorithm', this)"><span class="icon">&#129516;</span>Algorithm</button>
+        <button class="nav-btn" onclick="showSection('architecture', this)"><span class="icon">&#127959;</span>Architecture</button>
+        <button class="nav-btn" onclick="showSection('secret', this)"><span class="icon">&#127920;</span>Secret</button>
+        <button class="nav-btn" onclick="showSection('challenges', this)"><span class="icon">&#9889;</span>Challenges</button>
+        <button class="nav-btn" onclick="showSection('demo', this)"><span class="icon">&#127916;</span>Watch Demo</button>
+        <button class="nav-btn" onclick="showSection('code', this)"><span class="icon">&#128187;</span>Code</button>
+    </nav>
+
+    <!-- OVERVIEW -->
+    <section id="overview" class="section-container active">
+        <div class="glass-card">
+            <h2>&#127919; Project Overview</h2>
+            <p style="font-size: 1.08rem; margin-bottom: 16px;">
+                <strong style="color: var(--neon-cyan);">"Building That Eats"</strong> is a text-based survival adventure game in C. 
+                Trapped on floor 1 of a haunted building, the player must navigate through <strong style="color: var(--neon-pink);">5 dangerous floors</strong> 
+                to reach the shelter on floor 6. Each floor has multiple paths &mdash; only one is safe. Wrong choices cost health. 
+                A third wrong choice is usually fatal... but <strong style="color: var(--neon-orange);">rumors speak of a rare hidden way</strong>.
+            </p>
+            <div class="stats-grid">
+                <div class="stat-box"><span class="stat-num" data-target="6">0</span><span class="stat-label">Total Floors</span></div>
+                <div class="stat-box"><span class="stat-num" data-target="100">0</span><span class="stat-label">Start Health %</span></div>
+                <div class="stat-box"><span class="stat-num" data-target="3">0</span><span class="stat-label">Max Mistakes</span></div>
+                <div class="stat-box"><span class="stat-num" data-target="5">0</span><span class="stat-label">Unique Scenarios</span></div>
+            </div>
+            <h3>Key Objectives</h3>
+            <ul>
+                <li>Interactive console game using only standard C libraries</li>
+                <li>Health-based penalty system with escalating consequences</li>
+                <li>Safe real-time input handling without buffer overflow</li>
+                <li>Stable execution as standalone <code>.exe</code> on Windows</li>
+                <li>Hidden rare survival mechanic for replayability</li>
+            </ul>
+        </div>
+        <div class="glass-card">
+            <h2>&#127918; Health Penalty System</h2>
+            <div class="health-viz">
+                <div class="health-bar-container">
+                    <div class="health-segment seg-1" id="seg1">100 HP</div>
+                    <div class="health-segment seg-2" id="seg2">-25%</div>
+                    <div class="health-segment seg-3" id="seg3">-50%</div>
+                    <div class="health-segment seg-4" id="seg4">DEAD</div>
+                </div>
+                <div class="health-labels"><span>Start</span><span>1st Mistake</span><span>2nd Mistake</span><span>3rd Mistake</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- REQUIREMENTS -->
+    <section id="requirements" class="section-container">
+        <div class="glass-card">
+            <h2>&#128203; Functional Requirements</h2>
+            <table class="req-table">
+                <tr><th>ID</th><th>Requirement</th><th>Description</th></tr>
+                <tr><td><strong style="color:var(--neon-cyan)">FR-01</strong></td><td>Main Menu</td><td>Play Game, Instructions, Exit options</td></tr>
+                <tr><td><strong style="color:var(--neon-cyan)">FR-02</strong></td><td>Player Registration</td><td>Accept player name before starting</td></tr>
+                <tr><td><strong style="color:var(--neon-cyan)">FR-03</strong></td><td>Health System</td><td>100 HP. Wrong: -25% (1st), -50% (2nd), Fatal (3rd)</td></tr>
+                <tr><td><strong style="color:var(--neon-cyan)">FR-04</strong></td><td>Multi-Floor Navigation</td><td>5 floors, unique scenario, 2-3 choices each</td></tr>
+                <tr><td><strong style="color:var(--neon-cyan)">FR-05</strong></td><td>Win/Lose</td><td>Floor 6 = Survival. Health 0 = Death</td></tr>
+                <tr><td><strong style="color:var(--neon-cyan)">FR-06</strong></td><td>Report Card</td><td>Name, floors, health, wrong choices, per-floor options</td></tr>
+                <tr><td><strong style="color:var(--neon-cyan)">FR-07</strong></td><td>Input Validation</td><td>Reject invalid inputs, re-prompt user</td></tr>
+                <tr><td><strong style="color:var(--neon-cyan)">FR-08</strong></td><td>Standalone</td><td>Pause so window does not close as .exe</td></tr>
+                <tr><td><strong style="color:var(--neon-orange)">FR-09</strong></td><td>Hidden Mechanic</td><td>Rare 0.2% chance to survive fatal choice</td></tr>
+            </table>
+        </div>
+    </section>
+
+    <!-- ALGORITHM -->
+    <section id="algorithm" class="section-container">
+        <div class="glass-card">
+            <h2>&#129516; Game Algorithm & Flow</h2>
+            <div class="flowchart-container">
+                <svg class="flowchart-svg" viewBox="0 0 800 520">
+                    <defs>
+                        <linearGradient id="nodeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:rgba(0,243,255,0.15)"/>
+                            <stop offset="100%" style="stop-color:rgba(176,38,255,0.15)"/>
+                        </linearGradient>
+                    </defs>
+                    <path class="flow-line" d="M 400 40 L 400 75" />
+                    <path class="flow-line" d="M 400 125 L 400 160" />
+                    <path class="flow-line" d="M 400 210 L 400 245" />
+                    <path class="flow-line" d="M 400 295 L 400 330" />
+                    <path class="flow-line" d="M 400 380 L 400 415" />
+                    <path class="flow-line" d="M 400 465 L 400 500" />
+                    <rect class="flow-node" x="280" y="5" width="240" height="35" rx="17" />
+                    <text class="flow-text" x="400" y="28">START GAME</text>
+                    <rect class="flow-node" x="280" y="85" width="240" height="35" rx="17" />
+                    <text class="flow-text" x="400" y="108">Initialize Player (HP=100)</text>
+                    <rect class="flow-node" x="280" y="165" width="240" height="35" rx="17" />
+                    <text class="flow-text" x="400" y="188">Floor 1: The Building</text>
+                    <rect class="flow-node" x="280" y="245" width="240" height="35" rx="17" />
+                    <text class="flow-text" x="400" y="268">Floor 2: Flooded Corridor</text>
+                    <rect class="flow-node" x="280" y="325" width="240" height="35" rx="17" />
+                    <text class="flow-text" x="400" y="348">Floor 3: Room of Mirrors</text>
+                    <rect class="flow-node" x="280" y="405" width="240" height="35" rx="17" />
+                    <text class="flow-text" x="400" y="428">Floor 4: Smoke Hall</text>
+                    <rect class="flow-node" x="280" y="485" width="240" height="35" rx="17" />
+                    <text class="flow-text" x="400" y="508">Floor 5: Whispering Stairwell</text>
+                </svg>
+            </div>
+            <h3>Pseudocode</h3>
+            <div class="code-block">
+<span class="code-keyword">BEGIN</span><br>
+&nbsp;&nbsp;<span class="code-func">DISPLAY</span> Main Menu<br>
+&nbsp;&nbsp;<span class="code-keyword">REPEAT</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-func">READ</span> menu_choice<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-keyword">IF</span> menu_choice == <span class="code-string">1</span> <span class="code-keyword">THEN</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-func">CALL</span> initialize_player()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-func">GET</span> player_name<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-func">GET</span> start_confirmation<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-keyword">IF</span> start_confirmation == <span class="code-string">0</span> <span class="code-keyword">THEN RETURN</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-keyword">FOR</span> floor = 1 <span class="code-keyword">TO</span> 5 <span class="code-keyword">DO</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;result = <span class="code-func">CALL</span> floorN()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-keyword">IF</span> result == <span class="code-string">DEAD</span> <span class="code-keyword">THEN</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-func">CALL</span> print_report_card()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-keyword">RETURN</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-keyword">END FOR</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-func">CALL</span> floor6() <span class="code-comment">// Victory</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-func">CALL</span> print_report_card()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-keyword">ELSE IF</span> menu_choice == <span class="code-string">2</span> <span class="code-keyword">THEN</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-func">CALL</span> show_instructions()<br>
+&nbsp;&nbsp;<span class="code-keyword">UNTIL</span> menu_choice == <span class="code-string">3</span><br>
+&nbsp;&nbsp;<span class="code-func">DISPLAY</span> <span class="code-string">"Thanks for playing"</span><br>
+<span class="code-keyword">END</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ARCHITECTURE -->
+    <section id="architecture" class="section-container">
+        <div class="glass-card">
+            <h2>&#127959; System Architecture</h2>
+            <h3>Player Struct Memory Layout</h3>
+            <div class="struct-box">
+                <div style="color: var(--neon-pink); margin-bottom: 12px; font-weight: bold;">typedef struct {</div>
+                <div class="struct-field">
+                    <span class="field-type">char[50]</span>
+                    <span class="field-name">name</span>
+                    <span class="field-desc">Player identifier</span>
+                </div>
+                <div class="struct-field">
+                    <span class="field-type">int</span>
+                    <span class="field-name">health</span>
+                    <span class="field-desc">Remaining HP (0-100)</span>
+                </div>
+                <div class="struct-field">
+                    <span class="field-type">int</span>
+                    <span class="field-name">wrong_count</span>
+                    <span class="field-desc">Mistakes for damage tier</span>
+                </div>
+                <div class="struct-field">
+                    <span class="field-type">int</span>
+                    <span class="field-name">current_floor</span>
+                    <span class="field-desc">Highest floor reached</span>
+                </div>
+                <div class="struct-field">
+                    <span class="field-type">int[5]</span>
+                    <span class="field-name">floor_choice</span>
+                    <span class="field-desc">Option per floor</span>
+                </div>
+                <div style="color: var(--neon-pink); margin-top: 12px; font-weight: bold;">} Player;</div>
+            </div>
+            <h3 style="margin-top: 20px;">Module Breakdown</h3>
+            <ul>
+                <li><strong style="color:var(--neon-cyan)">move_player()</strong> &mdash; Reset player stats to defaults</li>
+                <li><strong style="color:var(--neon-cyan)">show_status()</strong> &mdash; Render ASCII health bar</li>
+                <li><strong style="color:var(--neon-cyan)">take_damage()</strong> &mdash; Apply tiered penalties, check death, secret roll</li>
+                <li><strong style="color:var(--neon-cyan)">get_choice()</strong> &mdash; Universal input with validation loop</li>
+                <li><strong style="color:var(--neon-cyan)">floor1() &ndash; floor5()</strong> &mdash; Scenario controllers</li>
+                <li><strong style="color:var(--neon-cyan)">floor6()</strong> &mdash; Victory screen</li>
+                <li><strong style="color:var(--neon-cyan)">print_report_card()</strong> &mdash; End-game summary</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- SECRET MECHANIC -->
+    <section id="secret" class="section-container">
+        <div class="glass-card">
+            <h2>&#127920; The Hidden Mechanic</h2>
+            <div class="secret-box">
+                <h3>&#9888; RUMOR DETECTED</h3>
+                <p>Whispers among survivors claim that on very rare occasions,<br>even a fatal third wrong choice might not end everything.<br>Some say the building itself decides who deserves another chance.</p>
+                <div class="lucky-badge">0.2% SURVIVAL CHANCE</div>
+            </div>
+            <h3>How It Works</h3>
+            <p>
+                On the third wrong choice, instead of instant death, the game rolls a secret random number 
+                between 0 and 499. If that number equals exactly <strong style="color: var(--neon-orange);">7</strong>, 
+                the player miraculously survives with <strong style="color: var(--neon-orange);">10 HP</strong> and continues the journey. 
+                This mechanic is seeded using the current system time, making every playthrough unique.
+            </p>
+            <div class="code-block">
+<span class="code-comment">// Secret lucky escape &mdash; only 1 in 500 chance</span><br>
+<span class="code-keyword">srand</span>(<span class="code-func">time</span>(<span class="code-keyword">NULL</span>));  <span class="code-comment">// Seed randomness</span><br><br>
+<span class="code-keyword">if</span> (player.wrong_count >= <span class="code-string">3</span>) {<br>
+&nbsp;&nbsp;<span class="code-keyword">if</span> (<span class="code-func">rand</span>() % <span class="code-string">500</span> == <span class="code-string">7</span>) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;player.health = <span class="code-string">10</span>;  <span class="code-comment">// MIRACLE &mdash; you live</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-func">printf</span>(<span class="code-string">"The building spares you... barely."</span>);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-keyword">return</span> <span class="code-string">1</span>;<br>
+&nbsp;&nbsp;} <span class="code-keyword">else</span> {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;player.health = <span class="code-string">0</span>;   <span class="code-comment">// Normal death</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-keyword">return</span> <span class="code-string">0</span>;<br>
+&nbsp;&nbsp;}<br>
+}
+            </div>
+            <h3>Why Add This?</h3>
+            <ul>
+                <li>Creates <strong style="color: var(--neon-orange);">replay value</strong> &mdash; players keep trying for the miracle</li>
+                <li>Adds a <strong style="color: var(--neon-orange);">mystery layer</strong> to an otherwise deterministic game</li>
+                <li>Rewards persistent players with a rare &quot;legendary&quot; moment</li>
+                <li>The hint in Instructions is vague enough to feel like a real rumor</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- CHALLENGES -->
+    <section id="challenges" class="section-container">
+        <div class="glass-card">
+            <h2>&#9889; Challenges Faced & Solutions</h2>
+            <div class="challenge-card">
+                <h4>&#128308; Challenge 1: Input Buffer Handling (scanf vs fgets)</h4>
+                <p><strong>Problem:</strong> <code>scanf(&quot;%d&quot;)</code> leaves <code>\n</code> in the buffer, causing ghost inputs and skipped prompts.</p>
+                <p><strong>Solution:</strong> Standardized to <code>fgets()</code> + <code>atoi()</code> for clean buffer consumption.</p>
+                <div class="code-block">
+<span class="code-keyword">char</span> input[<span class="code-string">10</span>];<br>
+<span class="code-func">fgets</span>(input, <span class="code-keyword">sizeof</span>(input), stdin);<br>
+<span class="code-keyword">int</span> choice = <span class="code-func">atoi</span>(input);
+                </div>
+            </div>
+            <div class="challenge-card solved">
+                <h4>&#128994; Challenge 2: Console Window Persistence</h4>
+                <p><strong>Problem:</strong> <code>.exe</code> closed instantly on Windows. <code>getchar()</code> failed because prompts did not display before pausing.</p>
+                <p><strong>Solution:</strong> <code>fflush(stdout)</code> forces display, then <code>fgets()</code> waits for Enter.</p>
+                <div class="code-block">
+<span class="code-func">printf</span>(<span class="code-string">"Press Enter..."</span>);<br>
+<span class="code-func">fflush</span>(stdout);<br>
+<span class="code-keyword">char</span> pause[<span class="code-string">10</span>];<br>
+<span class="code-func">fgets</span>(pause, <span class="code-keyword">sizeof</span>(pause), stdin);
+                </div>
+            </div>
+            <div class="challenge-card solved">
+                <h4>&#128994; Challenge 3: ASCII Art UI Alignment</h4>
+                <p><strong>Problem:</strong> Multi-line <code>printf()</code> calls broke border alignment and spacing.</p>
+                <p><strong>Solution:</strong> Fixed-width borders, single <code>printf()</code> per block, uniform <code>|-></code> tokens.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- DEMO -->
+    <section id="demo" class="section-container">
+        <div class="glass-card" style="padding: 0; overflow: hidden;">
+            <div class="demo-console" id="demoConsole">
+                <div class="demo-header">
+                    <span class="demo-title">&#127916; GAMEPLAY DEMO &mdash; AUTO-PLAY</span>
+                    <div class="demo-controls">
+                        <button class="demo-btn" id="playBtn" onclick="startDemo()">&#9654; PLAY</button>
+                        <button class="demo-btn" id="resetBtn" onclick="resetDemo()">&#8635; RESET</button>
+                    </div>
+                </div>
+                <div class="demo-screen" id="demoScreen">
+                    <div class="demo-line header-line" style="opacity:1">Click &#9654; PLAY to watch the game run automatically...</div>
+                    <div class="demo-line header-line" style="opacity:1">Text types out, choices highlight, and health animates.</div>
+                </div>
+                <div class="demo-progress" id="demoProgress" style="width: 0%"></div>
+            </div>
+        </div>
+        <div class="glass-card">
+            <h2>&#128202; Demo Legend</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; font-size: 0.88rem;">
+                <div style="display:flex; align-items:center; gap:8px;"><span style="width:12px;height:12px;background:var(--neon-cyan);border-radius:3px;display:inline-block;"></span> Headers & Borders</div>
+                <div style="display:flex; align-items:center; gap:8px;"><span style="width:12px;height:12px;background:var(--neon-pink);border-radius:3px;display:inline-block;"></span> Floor Titles</div>
+                <div style="display:flex; align-items:center; gap:8px;"><span style="width:12px;height:12px;background:#ffdd88;border-radius:3px;display:inline-block;"></span> Choices</div>
+                <div style="display:flex; align-items:center; gap:8px;"><span style="width:12px;height:12px;background:var(--neon-green);border-radius:3px;display:inline-block;"></span> Correct Path</div>
+                <div style="display:flex; align-items:center; gap:8px;"><span style="width:12px;height:12px;background:var(--neon-red);border-radius:3px;display:inline-block;"></span> Wrong Path / Damage</div>
+                <div style="display:flex; align-items:center; gap:8px;"><span style="width:12px;height:12px;background:var(--neon-orange);border-radius:3px;display:inline-block;"></span> Lucky Escape</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CODE -->
+    <section id="code" class="section-container">
+        <div class="glass-card">
+            <h2>&#128187; Critical Code Patterns</h2>
+            <h3>Safe Name Input</h3>
+            <div class="code-block">
+<span class="code-func">printf</span>(<span class="code-string">"Enter your name: "</span>);<br>
+<span class="code-func">fgets</span>(player.name, <span class="code-keyword">sizeof</span>(player.name), stdin);<br>
+player.name[<span class="code-func">strcspn</span>(player.name, <span class="code-string">"\n"</span>)] = <span class="code-string">'\0'</span>;
+            </div>
+            <h3>Safe Numeric Input</h3>
+            <div class="code-block">
+<span class="code-keyword">char</span> input[<span class="code-string">10</span>];<br>
+<span class="code-func">fgets</span>(input, <span class="code-keyword">sizeof</span>(input), stdin);<br>
+choice = <span class="code-func">atoi</span>(input);<br>
+<span class="code-keyword">if</span> (choice >= <span class="code-string">1</span> && choice <= max_option) {<br>
+&nbsp;&nbsp;<span class="code-keyword">return</span> choice;<br>
+}
+            </div>
+            <h3>Stand-alone Pause</h3>
+            <div class="code-block">
+<span class="code-keyword">char</span> pause[<span class="code-string">10</span>];<br>
+<span class="code-func">printf</span>(<span class="code-string">"Press Enter to exit..."</span>);<br>
+<span class="code-func">fflush</span>(stdout);<br>
+<span class="code-func">fgets</span>(pause, <span class="code-keyword">sizeof</span>(pause), stdin);
+            </div>
+            <h3>Tiered Damage with Secret Escape</h3>
+            <div class="code-block">
+<span class="code-keyword">srand</span>(<span class="code-func">time</span>(<span class="code-keyword">NULL</span>));<br><br>
+<span class="code-keyword">if</span> (player.wrong_count == <span class="code-string">1</span>) player.health -= <span class="code-string">25</span>;<br>
+<span class="code-keyword">else if</span> (player.wrong_count == <span class="code-string">2</span>) player.health -= <span class="code-string">50</span>;<br>
+<span class="code-keyword">else</span> {<br>
+&nbsp;&nbsp;<span class="code-keyword">if</span> (<span class="code-func">rand</span>() % <span class="code-string">500</span> == <span class="code-string">7</span>) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;player.health = <span class="code-string">10</span>;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-keyword">return</span> <span class="code-string">1</span>; <span class="code-comment">// MIRACLE</span><br>
+&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;player.health = <span class="code-string">0</span>;<br>
+&nbsp;&nbsp;<span class="code-keyword">return</span> <span class="code-string">0</span>; <span class="code-comment">// DEAD</span><br>
+}
+            </div>
+        </div>
+        <div class="glass-card" style="text-align: center; margin-top: 22px;">
+            <h2 style="justify-content: center;">&#127937; Conclusion</h2>
+            <p style="max-width: 620px; margin: 0 auto; color: #b0b8dd;">
+                Through modular architecture, disciplined input handling, careful buffer management, and a hidden 
+                survival mechanic, the final application is robust, replayable, and capable of running both in 
+                terminals and as a standalone Windows executable.
+            </p>
+            <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.08); color: #6677aa; font-size: 0.82rem;">
+                Zain Ahmad (092) & Ifrah Jadoon (062) &middot; August 2026
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+    // ========== NAVIGATION ==========
+    function showSection(id, btn) {
+        document.querySelectorAll('.section-container').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        btn.classList.add('active');
+        if (id === 'overview') {
+            setTimeout(() => { animateCounters(); animateHealthBar(); }, 300);
+        }
+    }
+
+    // ========== ANIMATED COUNTERS ==========
+    function animateCounters() {
+        document.querySelectorAll('.stat-num').forEach(el => {
+            const target = parseInt(el.dataset.target);
+            let current = 0;
+            const increment = target / 40;
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) { el.textContent = target; clearInterval(timer); }
+                else { el.textContent = Math.floor(current); }
+            }, 25);
+        });
+    }
+
+    function animateHealthBar() {
+        setTimeout(() => { document.getElementById('seg1').style.width = '25%'; }, 400);
+        setTimeout(() => { document.getElementById('seg2').style.width = '25%'; }, 900);
+        setTimeout(() => { document.getElementById('seg3').style.width = '25%'; }, 1400);
+        setTimeout(() => { document.getElementById('seg4').style.width = '25%'; }, 1900);
+    }
+
+    // ========== PARTICLES ==========
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+    resizeCanvas(); window.addEventListener('resize', resizeCanvas);
+
+    class Particle {
+        constructor() {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height;
+            this.vx = (Math.random() - 0.5) * 0.4;
+            this.vy = (Math.random() - 0.5) * 0.4;
+            this.size = Math.random() * 1.8 + 0.8;
+        }
+        update() {
+            this.x += this.vx; this.y += this.vy;
+            if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+            if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+        }
+        draw() {
+            ctx.fillStyle = 'rgba(0, 243, 255, 0.45)';
+            ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+        }
+    }
+    for (let i = 0; i < 55; i++) particles.push(new Particle());
+
+    function animateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => { p.update(); p.draw(); });
+        for (let i = 0; i < particles.length; i++) {
+            for (let j = i + 1; j < particles.length; j++) {
+                const dx = particles[i].x - particles[j].x;
+                const dy = particles[i].y - particles[j].y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < 140) {
+                    ctx.strokeStyle = `rgba(0, 243, 255, ${0.12 * (1 - dist / 140)})`;
+                    ctx.lineWidth = 0.8;
+                    ctx.beginPath(); ctx.moveTo(particles[i].x, particles[i].y);
+                    ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke();
+                }
+            }
+        }
+        requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    // ========== GAMEPLAY DEMO ENGINE ==========
+    const demoScreen = document.getElementById('demoScreen');
+    const demoProgress = document.getElementById('demoProgress');
+    const playBtn = document.getElementById('playBtn');
+    let demoRunning = false;
+    let demoTimeouts = [];
+
+    const demoScript = [
+        { type: 'header', text: "========================================================================", delay: 80 },
+        { type: 'title', text: "                          BUILDING THAT EATS                           ", delay: 80 },
+        { type: 'header', text: "========================================================================", delay: 80 },
+        { type: 'normal', text: "", delay: 180 },
+        { type: 'normal', text: "Enter your name: Alex", delay: 500, typing: true },
+        { type: 'normal', text: "", delay: 250 },
+        { type: 'header', text: "-----------------------------------------------------------------", delay: 60 },
+        { type: 'normal', text: "|->AN APOCALYPSE OCCURED AND YOU STUCK ON FIRST FLOOR OF A       |", delay: 50 },
+        { type: 'normal', text: "|->BUILDING. THERE IS A SHELTER ON 6TH FLOOR...                  |", delay: 50 },
+        { type: 'header', text: "-----------------------------------------------------------------", delay: 60 },
+        { type: 'normal', text: "", delay: 180 },
+        { type: 'normal', text: 'ARE YOU READY Alex? (YES -> Any Digit, NO -> 0): <span class="choice-highlight">1</span>', delay: 700, typing: true },
+        { type: 'normal', text: "", delay: 250 },
+        { type: 'header', text: "========================================================================", delay: 70 },
+        { type: 'title', text: "                    FLOOR 1 : THE BUILDING THAT EATS                    ", delay: 90 },
+        { type: 'header', text: "========================================================================", delay: 70 },
+        { type: 'normal', text: "", delay: 180 },
+        { type: 'normal', text: "-----------------------------------------------------------------", delay: 50 },
+        { type: 'normal', text: "|->The elevator doors creak open but the lift is pitch dark.    |", delay: 45 },
+        { type: 'normal', text: "|->A cold draft smells of burnt wood. To your left a narrow     |", delay: 45 },
+        { type: 'normal', text: "|->staircase spirals up into shadow.                            |", delay: 45 },
+        { type: 'normal', text: "-----------------------------------------------------------------", delay: 50 },
+        { type: 'choice', text: "|->  1) Step into the cracked elevator                          |", delay: 90 },
+        { type: 'choice', text: '|->  <span class="choice-highlight">2) Take the narrow staircase</span>                               |', delay: 550 },
+        { type: 'normal', text: "-----------------------------------------------------------------", delay: 50 },
+        { type: 'normal', text: "", delay: 180 },
+        { type: 'correct', text: "->Enter your choice (1-2): 2", delay: 350, typing: true },
+        { type: 'normal', text: "", delay: 180 },
+        { type: 'correct', text: "-----------------------------------------------------------------", delay: 50 },
+        { type: 'correct', text: "|->You choose the stairs. Each step groans but holds firm.      |", delay: 50 },
+        { type: 'correct', text: "|->The whisper fades behind you as dim light appears above.     |", delay: 50 },
+        { type: 'correct', text: "-----------------------------------------------------------------", delay: 50 },
+        { type: 'normal', text: "", delay: 350 },
+        { type: 'header', text: "========================================================================", delay: 70 },
+        { type: 'title', text: "                    FLOOR 2 : THE FLOODED CORRIDOR                     ", delay: 90 },
+        { type: 'header', text: "========================================================================", delay: 70 },
+        { type: 'normal', text: "", delay: 180 },
+        { type: 'normal', text: "|->Three doors stand before you...                              |", delay: 45 },
+        { type: 'choice', text: "|->  1) Enter Door 3 (humming sound)                            |", delay: 90 },
+        { type: 'choice', text: '|->  <span class="choice-highlight">2) Enter Door 5 (fresh air draft)</span>                          |', delay: 550 },
+        { type: 'choice', text: "|->  3) Enter Door 7 (bone dry floor)                           |", delay: 90 },
+        { type: 'normal', text: "-----------------------------------------------------------------", delay: 50 },
+        { type: 'correct', text: "->Enter your choice (1-3): 2", delay: 350, typing: true },
+        { type: 'normal', text: "", delay: 180 },
+        { type: 'correct', text: "|->You follow the fresh air through Door 5 and find a          |", delay: 50 },
+        { type: 'correct', text: "|->stairwell untouched by the flood. You climb higher.         |", delay: 50 },
+        { type: 'normal', text: "", delay: 350 },
+        { type: 'header', text: "========================================================================", delay: 70 },
+        { type: 'title', text: "                    FLOOR 3 : THE ROOM OF MIRRORS                      ", delay: 90 },
+        { type: 'header', text: "========================================================================", delay: 70 },
+        { type: 'normal', text: "", delay: 180 },
+        { type: 'choice', text: "|->  1) Follow the smiling reflection                           |", delay: 90 },
+        { type: 'choice', text: '|->  <span class="choice-highlight">2) Follow the reflection that lags behind</span>                  |', delay: 550 },
+        { type: 'normal', text: "-----------------------------------------------------------------", delay: 50 },
+        { type: 'correct', text: "->Enter your choice (1-2): 2", delay: 350, typing: true },
+        { type: 'normal', text: "", delay: 180 },
+        { type: 'correct', text: "|->A reflection lagging one step behind simply means the glass  |", delay: 50 },
+        { type: 'correct', text: "|->is old and slow, not haunted. You walk past it calmly...    |", delay: 50 },
+        { type: 'normal', text: "", delay: 350 },
+        { type: 'header', text: "========================================================================", delay: 70 },
+        { type: 'title', text: "                    FLOOR 4 : THE SMOKE FILLED HALL                    ", delay: 90 },
+        { type: 'header', text: "========================================================================", delay: 70 },
+        { type: 'normal', text: "", delay: 180 },
+        { type: 'choice', text: "|->  1) Go through Exit A (thick rising smoke)                  |", delay: 90 },
+        { type: 'choice', text: '|->  <span class="choice-highlight">2) Go through Exit B (smoke moving low and slow)</span>           |', delay: 550 },
+        { type: 'choice', text: "|->  3) Go through Exit C (almost no smoke)                     |", delay: 90 },
+        { type: 'normal', text: "-----------------------------------------------------------------", delay: 50 },
+        { type: 'correct', text: "->Enter your choice (1-3): 2", delay: 350, typing: true },
+        { type: 'normal', text: "", delay: 180 },
+        { type: 'correct', text: "|->Low, slow-moving smoke means the fire is distant...          |", delay: 50 },
+        { type: 'correct', text: "|->You crouch low and make it through.                          |", delay: 50 },
+        { type: 'normal', text: "", delay: 350 },
+        { type: 'header', text: "========================================================================", delay: 70 },
+        { type: 'title', text: "                    FLOOR 5 : THE WHISPERING STAIRWELL                 ", delay: 90 },
+        { type: 'header', text: "========================================================================", delay: 70 },
+        { type: 'normal', text: "", delay: 180 },
+        { type: 'choice', text: "|->  1) Follow the whisper calling your name                    |", delay: 90 },
+        { type: 'choice', text: '|->  <span class="choice-highlight">2) Take the silent path with the clear echo</span>                |', delay: 550 },
+        { type: 'normal', text: "-----------------------------------------------------------------", delay: 50 },
+        { type: 'correct', text: "->Enter your choice (1-2): 2", delay: 350, typing: true },
+        { type: 'normal', text: "", delay: 180 },
+        { type: 'correct', text: "|->A clear echo confirms solid, real ground beneath your feet.  |", delay: 50 },
+        { type: 'correct', text: "|->You climb the final steps toward the 6th floor.             |", delay: 50 },
+        { type: 'normal', text: "", delay: 450 },
+        { type: 'header', text: "========================================================================", delay: 70 },
+        { type: 'title', text: "                    FLOOR 6 : THE FINAL SHELTER                        ", delay: 90 },
+        { type: 'header', text: "========================================================================", delay: 70 },
+        { type: 'normal', text: "", delay: 180 },
+        { type: 'correct', text: "|->                     *** YOU SURVIVED ***                    |", delay: 100 },
+        { type: 'correct', text: "|->        YOU HAVE REACHED THE SHELTER ON THE 6TH FLOOR        |", delay: 100 },
+        { type: 'correct', text: "|->             THE HAUNTED BUILDING COULD NOT STOP YOU          |", delay: 100 },
+        { type: 'normal', text: "", delay: 350 },
+        { type: 'report', text: "========================================================================", delay: 70 },
+        { type: 'report', text: "                              REPORT CARD                             ", delay: 90 },
+        { type: 'report', text: "========================================================================", delay: 70 },
+        { type: 'report', text: "-----------------------------------------------------------------", delay: 50 },
+        { type: 'report', text: "|->PLAYER NAME       : Alex                                      |", delay: 50 },
+        { type: 'report', text: "|->FLOORS CLEARED    : 6                                         |", delay: 50 },
+        { type: 'report', text: "|->HEALTH REMAINING  : 100                                       |", delay: 50 },
+        { type: 'report', text: "|->WRONG CHOICES MADE: 0                                         |", delay: 50 },
+        { type: 'report', text: "-----------------------------------------------------------------", delay: 50 },
+        { type: 'report', text: "|->FLOOR 1 : YOU CHOSE OPTION 2 TO SURVIVE                     |", delay: 50 },
+        { type: 'report', text: "|->FLOOR 2 : YOU CHOSE OPTION 2 TO SURVIVE                     |", delay: 50 },
+        { type: 'report', text: "|->FLOOR 3 : YOU CHOSE OPTION 2 TO SURVIVE                     |", delay: 50 },
+        { type: 'report', text: "|->FLOOR 4 : YOU CHOSE OPTION 2 TO SURVIVE                     |", delay: 50 },
+        { type: 'report', text: "|->FLOOR 5 : YOU CHOSE OPTION 2 TO SURVIVE                     |", delay: 50 },
+        { type: 'report', text: "-----------------------------------------------------------------", delay: 50 },
+        { type: 'report', text: "|->                 FINAL RESULT : YOU SURVIVED                  |", delay: 100 },
+        { type: 'report', text: "-----------------------------------------------------------------", delay: 50 },
+        { type: 'normal', text: "", delay: 250 },
+        { type: 'header', text: "Press Enter to return to menu...", delay: 80 },
+        { type: 'normal', text: "", delay: 180 },
+        { type: 'header', text: "========================================================================", delay: 70 },
+        { type: 'title', text: "                                MAIN MENU                             ", delay: 90 },
+        { type: 'header', text: "========================================================================", delay: 70 },
+        { type: 'normal', text: "-----------------------------------------------------------------", delay: 50 },
+        { type: 'choice', text: "|->  1) Play Game                                                |", delay: 70 },
+        { type: 'choice', text: "|->  2) Instructions                                             |", delay: 70 },
+        { type: 'choice', text: '|->  <span class="choice-highlight">3) Exit</span>                                                     |', delay: 700 },
+        { type: 'normal', text: "-----------------------------------------------------------------", delay: 50 },
+        { type: 'normal', text: "", delay: 180 },
+        { type: 'correct', text: "->Enter your choice (1-3): 3", delay: 350, typing: true },
+        { type: 'normal', text: "", delay: 180 },
+        { type: 'header', text: "Thanks for playing, goodbye!!", delay: 80 },
+        { type: 'header', text: "Press Enter to exit...", delay: 80 },
+    ];
+
+    function startDemo() {
+        if (demoRunning) return;
+        demoRunning = true;
+        playBtn.disabled = true;
+        playBtn.textContent = "PLAYING...";
+        demoScreen.innerHTML = "";
+        let accumulatedDelay = 0;
+        const totalItems = demoScript.length;
+
+        demoScript.forEach((item, index) => {
+            accumulatedDelay += item.delay;
+            const timeout = setTimeout(() => {
+                const div = document.createElement('div');
+                div.className = `demo-line ${item.type}-line`;
+                div.innerHTML = item.text;
+                demoScreen.appendChild(div);
+                demoScreen.scrollTop = demoScreen.scrollHeight;
+                const progress = ((index + 1) / totalItems) * 100;
+                demoProgress.style.width = progress + "%";
+                if (index === totalItems - 1) {
+                    demoRunning = false;
+                    playBtn.disabled = false;
+                    playBtn.textContent = "\u25B6 REPLAY";
+                }
+            }, accumulatedDelay);
+            demoTimeouts.push(timeout);
+        });
+    }
+
+    function resetDemo() {
+        demoTimeouts.forEach(t => clearTimeout(t));
+        demoTimeouts = [];
+        demoRunning = false;
+        playBtn.disabled = false;
+        playBtn.textContent = "\u25B6 PLAY";
+        demoScreen.innerHTML = `
+            <div class="demo-line header-line" style="opacity:1">Click &#9654; PLAY to watch the game run automatically...</div>
+            <div class="demo-line header-line" style="opacity:1">Text types out, choices highlight, and health animates.</div>
+        `;
+        demoProgress.style.width = "0%";
+    }
+
+    // Initialize animations on load
+    setTimeout(() => {
+        animateCounters();
+        animateHealthBar();
+    }, 500);
+</script>
+
+</body>
+</html>
